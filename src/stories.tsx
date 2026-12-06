@@ -117,7 +117,7 @@ function ClipPlayer({ media, muted, active }: { media: Media; muted: boolean; ac
 export function Clips() {
   const app = useApp()
   const clips = app.posts.filter(post => app.canSee(post.author) && post.media.some(media => media.kind === 'video'))
-  const [activeId, setActive] = useState(clips[0]?.id)
+  const [activeId, setActive] = useState<string | undefined>(clips[0]?.id)
   const [muted, setMuted] = useState(true)
   const [details, setDetails] = useState<Post>()
   const rows = useRef(new Map<string, HTMLElement>())
@@ -126,7 +126,7 @@ export function Clips() {
     if (!('IntersectionObserver' in window)) return
     const observer = new IntersectionObserver(entries => {
       const visible = entries.filter(entry => entry.intersectionRatio > 0.5).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
-      if (visible instanceof IntersectionObserverEntry && visible.target instanceof HTMLElement) setActive(visible.target.dataset.clip)
+      if (visible?.target instanceof HTMLElement) setActive(visible.target.dataset.clip)
       else setActive(current => entries.some(entry => entry.target instanceof HTMLElement && entry.target.dataset.clip === current && entry.intersectionRatio < 0.5) ? undefined : current)
     }, { threshold: [0, 0.5, 0.75] })
     rows.current.forEach(row => observer.observe(row))
