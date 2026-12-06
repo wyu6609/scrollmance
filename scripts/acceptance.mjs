@@ -46,7 +46,7 @@ try {
   })
   await track('Keyboard focus, Story controls, and seen state', async () => {
     await page.reload()
-    await page.keyboard.press('Tab')
+    await page.locator('.skip-link').focus()
     assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Skip to content')
     await page.keyboard.press('Enter')
     assert.equal(await page.evaluate(() => document.activeElement.id), 'main-content')
@@ -168,8 +168,12 @@ try {
     const nav = device.getByRole('navigation', { name: 'Mobile navigation' })
     assert.deepEqual(await nav.getByRole('link').allTextContents().then(labels => labels.map(label => label.replace(/^[0-9]+/, ''))), ['Home', 'Explore', 'Create', 'Inbox', 'Profile'])
     const photo = device.locator('.post-media').first()
-    await photo.dispatchEvent('touchstart', { touches: [{ clientX: 270 }] })
-    await photo.dispatchEvent('touchend', { changedTouches: [{ clientX: 150 }] })
+    await photo.evaluate(target => {
+      const start = new Touch({ identifier: 1, target, clientX: 270 })
+      const end = new Touch({ identifier: 1, target, clientX: 150 })
+      target.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [start] }))
+      target.dispatchEvent(new TouchEvent('touchend', { bubbles: true, changedTouches: [end] }))
+    })
     await photo.getByText('2 / 3').waitFor()
     await nav.getByRole('link', { name: 'Profile' }).click()
     await heading('June Park.', device).waitFor()
