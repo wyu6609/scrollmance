@@ -16,7 +16,7 @@ Stock images are used under the [Pexels license](https://www.pexels.com/license/
 - Photo 10 · [Pexels 302899](https://www.pexels.com/photo/302899/)
 - Photo 11 · [Pexels 416160](https://www.pexels.com/photo/416160/)
 - Photo 12 · [Pexels 2533266](https://www.pexels.com/photo/2533266/)
-- Photo 13 · [Pexels 159711](https://www.pexels.com/photo/159711/)
+- Photo 13 · [Pexels 15616259](https://www.pexels.com/photo/15616259/)
 - Photo 14 · [Pexels 210182](https://www.pexels.com/photo/210182/)
 - Photo 15 · [Pexels 1366919](https://www.pexels.com/photo/1366919/)
 - Photo 16 · [Pexels 4503751](https://www.pexels.com/photo/4503751/)
