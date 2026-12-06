@@ -5,6 +5,7 @@ from urllib.request import Request, urlopen
 import subprocess
 import tempfile
 import re
+from urllib.error import HTTPError
 
 ROOT = Path(__file__).resolve().parents[1]
 MEDIA = ROOT / "public" / "media"
@@ -16,9 +17,9 @@ PHOTOS = [
 ]
 AVATARS = [774909, 614810, 1239291, 2379004, 415829, 1043474, 733872, 220453, 1036623, 1212984]
 CLIPS = [
-    ("city", 854671, 1),
-    ("coffee", 2832717, 10),
-    ("trail", 1448735, 9),
+    ("city", 1),
+    ("coffee", 10),
+    ("trail", 9),
 ]
 
 def download(url):
@@ -34,12 +35,16 @@ def photo(job):
     url = f"https://images.pexels.com/photos/{id_}/pexels-photo-{id_}.jpeg?auto=compress&cs=tinysrgb&w={size}"
     with tempfile.TemporaryDirectory() as temp:
         src = Path(temp) / "photo.jpg"
-        src.write_bytes(download(url))
+        try:
+            raw = download(url)
+        except HTTPError as error:
+            print(f"{name}: {url} returned {error.code}", flush=True)
+            return (name, id_, size)
+        src.write_bytes(raw)
         encode("-i", src, "-frames:v", 1, "-c:v", "libwebp", "-quality", 84, MEDIA / f"{name}.webp")
 
-def clip(name, id_, photo_index):
+def clip(name, photo_index):
     """Build a short motion edit from a still in the collection."""
-    del id_
     source = MEDIA / f"photo-{photo_index}.webp"
     filters = ("scale=960:1280:force_original_aspect_ratio=increase,crop=960:1280,"
                "zoompan=z='min(zoom+0.001,1.18)':x='iw/2-iw/zoom/2':"
@@ -66,7 +71,9 @@ def main():
     jobs = [(f"photo-{index}", id_, 1080) for index, id_ in enumerate(PHOTOS, 1)]
     jobs += [(f"avatar-{index}", id_, 184) for index, id_ in enumerate(AVATARS, 1)]
     with ThreadPoolExecutor(max_workers=6) as pool:
-        list(pool.map(photo, jobs))
+        failed = [job for job in pool.map(photo, jobs) if job]
+        if failed:
+            raise RuntimeError(f"Unavailable Pexels assets: {failed}")
     for entry in CLIPS:
         clip(*entry)
     fonts()
