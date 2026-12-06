@@ -45,6 +45,7 @@ export function MediaView({ media, preview = false, eager = false }: { media: Me
 }
 
 export function Modal({ title, children, close, className = '' }: { title: string; children: ReactNode; close: () => void; className?: string }) {
+  const { error } = useApp()
   const ref = useRef<HTMLDialogElement>(null)
   const id = useId()
   useEffect(() => {
@@ -60,6 +61,7 @@ export function Modal({ title, children, close, className = '' }: { title: strin
     onClick={event => { if (event.target === event.currentTarget) close() }}>
     <div className="modal-inner">
       <div className="modal-title"><h2 id={id}>{title}</h2><button className="icon-button" aria-label="Close dialog" onClick={close}><X size={21} /></button></div>
+      {error && <p className="form-error modal-error" role="alert">{error}</p>}
       {children}
     </div>
   </dialog>
@@ -205,7 +207,6 @@ export function Discovery() {
     <Link to={tagLink('weekendwalks')} className="side-editorial">
       <MediaView media={photos[2]} preview /><span><small>THIS WEEKEND</small><strong>Take the scenic route.</strong><span>#weekendwalks <span aria-hidden="true">↗</span></span></span>
     </Link>
-    <div className="side-footer">Scrollmance <Heart size={11} aria-hidden="true" /> Made for the scroll.</div>
   </aside>
 }
 
